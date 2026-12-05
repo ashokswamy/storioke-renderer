@@ -15,7 +15,7 @@ const SCENE_MEDIA_RE =
  * Deployed layout (path-based, no registry.json):
  *   images → `${baseUrl}/${story}/${sequence}/${scene}/${profile}/${filename}`
  *   audio  → `${baseUrl}/${story}/${sequence}/${scene}/audio/${filename}`
- *   videos → `${baseUrl}/${story}/${sequence}/${scene}/videos/${filename}`
+ *   videos → `${baseUrl}/${story}/${sequence}/${scene}/videos/${profile}/${filename}`
  */
 export function getSceneMediaUrl(
 	baseUrl: string,
@@ -34,9 +34,14 @@ export function getSceneMediaUrl(
 	const match = SCENE_MEDIA_RE.exec(cleanLocalPath);
 	if (match) {
 		const [, story, sequence, scene, kind, subpath] = match;
-		const folder = kind === 'images' ? getAssetProfile() : kind;
 		const relFile = subpath ? `${subpath}/${cleanFilename}` : cleanFilename;
-		return `${cleanBase}/${story}/${sequence}/${scene}/${folder}/${relFile}`;
+		if (kind === 'images') {
+			return `${cleanBase}/${story}/${sequence}/${scene}/${getAssetProfile()}/${relFile}`;
+		}
+		if (kind === 'videos') {
+			return `${cleanBase}/${story}/${sequence}/${scene}/videos/${getAssetProfile()}/${relFile}`;
+		}
+		return `${cleanBase}/${story}/${sequence}/${scene}/${kind}/${relFile}`;
 	}
 
 	if (deployedPath) {
