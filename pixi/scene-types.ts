@@ -2,6 +2,13 @@ import type { Application, Container } from 'pixi.js';
 
 export type StageMode = 'preview' | 'preview-hd' | 'renderer';
 
+export type SceneTransitionType = 'crossfade' | 'cut' | 'fade-black';
+
+export interface SceneTransitionOptions {
+	type?: SceneTransitionType;
+	durationMs?: number;
+}
+
 export interface SceneContext {
 	app: Application;
 	root: Container;
