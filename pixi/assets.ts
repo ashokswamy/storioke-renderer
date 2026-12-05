@@ -12,12 +12,27 @@ type AssetManifest = Record<string, AssetMetadata>;
 
 const manifestPromises = new Map<string, Promise<AssetManifest>>();
 
+const SCENE_PROFILE_RE = /^(.*)\/(preview|preview-hd|renderer)\/(.+)$/;
+
 function getProfilePath(path: string): {
 	isProfiled: boolean;
 	path: string;
 	assetPath?: string;
 	manifestPath?: string;
 } {
+	// 1. New scene-centric static layout: `${base}/${story}/${sequence}/${scene}/${profile}/${filename}`
+	const sceneMatch = SCENE_PROFILE_RE.exec(path);
+	if (sceneMatch && !path.includes('/media/profiles/')) {
+		const [, sceneBase, , assetPath] = sceneMatch;
+		return {
+			isProfiled: true,
+			path,
+			assetPath,
+			manifestPath: `${sceneBase}/manifest.json`
+		};
+	}
+
+	// 2. Legacy `/media/` layout: `${base}/media/profiles/${profile}/${assetPath}`
 	const marker = '/media/';
 	const markerIndex = path.indexOf(marker);
 	if (markerIndex < 0) return { isProfiled: false, path };

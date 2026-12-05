@@ -14,7 +14,7 @@ export class SceneManager {
 	private readonly app: Application;
 	private readonly mode: StageMode;
 	private readonly root: Container;
-	private readonly resourceBaseUrl: string;
+	private resourceBaseUrl: string;
 	private activeScene: IScene | null = null;
 	private activeSceneMount: Container | null = null;
 	private activeStoryLookOverlay: StoryLookOverlay | null = null;
@@ -32,6 +32,14 @@ export class SceneManager {
 		if (typeof window !== 'undefined') {
 			(window as StoriokeWindow).__STORIOKE_MODE__ = this.mode;
 		}
+	}
+
+	setResourceBaseUrl(url: string): void {
+		this.resourceBaseUrl = url;
+	}
+
+	getResourceBaseUrl(): string {
+		return this.resourceBaseUrl;
 	}
 
 	async mount(scene: IScene): Promise<void> {
