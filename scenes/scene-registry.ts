@@ -2,12 +2,14 @@ import type { CanvasSceneAsset } from '../types/teller';
 import type { IScene } from '../pixi/scene-types';
 
 const REGISTRY: Record<string, (asset: CanvasSceneAsset) => IScene> = {};
+const LOADED_URLS = new Map<string, string>();
 
 /**
  * Register a scene factory dynamically.
  */
-export function registerScene(sceneId: string, factory: (asset: CanvasSceneAsset) => IScene): void {
+export function registerScene(sceneId: string, factory: (asset: CanvasSceneAsset) => IScene, url?: string): void {
   REGISTRY[sceneId] = factory;
+  if (url) LOADED_URLS.set(sceneId, url);
   console.log(`[SceneRegistry] Dynamically registered scene factory for: "${sceneId}"`);
 }
 
@@ -20,16 +22,18 @@ export function hasScene(sceneId: string): boolean {
 
 /**
  * Dynamically fetches and imports an ES module from a URL, then registers its factory.
+ * Skips reloading only when the exact same URL is already loaded (unless forceReload is true),
+ * so cache-busting URLs (e.g. `?t=...`) properly hot-reload updated plugins.
  */
-export async function ensurePluginLoaded(sceneId: string, url: string): Promise<void> {
-  if (hasScene(sceneId)) return;
+export async function ensurePluginLoaded(sceneId: string, url: string, forceReload = false): Promise<void> {
+  if (!forceReload && hasScene(sceneId) && LOADED_URLS.get(sceneId) === url) return;
 
   try {
     // 1. Try standard dynamic import first
     const module = await import(/* @vite-ignore */ url);
     
     if (module && typeof module.createScene === 'function') {
-      registerScene(sceneId, module.createScene);
+      registerScene(sceneId, module.createScene, url);
       return;
     }
     throw new Error("Module does not export a 'createScene' function");
@@ -49,7 +53,7 @@ export async function ensurePluginLoaded(sceneId: string, url: string): Promise<
       URL.revokeObjectURL(blobUrl); // Clean up
       
       if (module && typeof module.createScene === 'function') {
-        registerScene(sceneId, module.createScene);
+        registerScene(sceneId, module.createScene, url);
         return;
       }
       throw new Error("Blob module does not export a 'createScene' function");
