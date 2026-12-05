@@ -45,6 +45,16 @@ export interface StoryMeta {
 export interface Navigation {
     spine: ID[];       // ordered story scene ids
     hubOrder: ID[];    // ordered hub ids for UI tabs/rail
+    sequences?: StorySequence[]; // ordered groupings of spine scenes
+}
+
+export interface StorySequence {
+    id: ID;
+    name: string;        // e.g. "The Mission"
+    part?: string;       // e.g. "Part III"
+    scenes: ID[];        // e.g. ["scene-5", "scene-6", ...]
+    startSceneId: ID;
+    ambientAudioId?: ID; // The music bed to play during this sequence
 }
 
 /** A hub is a grouped container + optional "hub scene" content */
