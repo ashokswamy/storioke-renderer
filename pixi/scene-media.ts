@@ -7,7 +7,7 @@ type BuilderWindow = Window & { __STORIOKE_BUILDER__?: boolean };
  *   `<story>/(spine|hub)/<sequence>/scenes/<scene>/media/(images|audio|videos)[/<subpath>]`
  */
 const SCENE_MEDIA_RE =
-	/^([^/]+)\/(?:spine|hub)\/([^/]+)\/scenes\/([^/]+)\/media\/(images|audio|videos)(?:\/(.*))?$/;
+	/^([^/]+)\/(?:spine|hub)\/([^/]+)\/scenes\/([^/]+)\/media\/(images|audio|videos)\/(.+)$/;
 
 /**
  * Resolves a scene media asset URL for both the Scene Builder dev server and deployed static serving.
@@ -25,16 +25,16 @@ export function getSceneMediaUrl(
 ): string {
 	const cleanLocalPath = localMediaPath.replace(/^\/+|\/+$/g, '');
 	const cleanFilename = localFilename.replace(/^\/+/, '');
+	const fullLocalPath = `${cleanLocalPath}/${cleanFilename}`;
 
 	if (typeof window !== 'undefined' && (window as BuilderWindow).__STORIOKE_BUILDER__) {
-		return `/src/content/stories/${cleanLocalPath}/${cleanFilename}`;
+		return `/src/content/stories/${fullLocalPath}`;
 	}
 
 	const cleanBase = baseUrl.replace(/\/+$/, '');
-	const match = SCENE_MEDIA_RE.exec(cleanLocalPath);
+	const match = SCENE_MEDIA_RE.exec(fullLocalPath);
 	if (match) {
-		const [, story, sequence, scene, kind, subpath] = match;
-		const relFile = subpath ? `${subpath}/${cleanFilename}` : cleanFilename;
+		const [, story, sequence, scene, kind, relFile] = match;
 		if (kind === 'images') {
 			return `${cleanBase}/${story}/${sequence}/${scene}/${getAssetProfile()}/${relFile}`;
 		}
@@ -47,5 +47,5 @@ export function getSceneMediaUrl(
 	if (deployedPath) {
 		return `${cleanBase}/${deployedPath.replace(/^\/+/, '')}`;
 	}
-	return `${cleanBase}/${cleanLocalPath}/${cleanFilename}`;
+	return `${cleanBase}/${fullLocalPath}`;
 }
