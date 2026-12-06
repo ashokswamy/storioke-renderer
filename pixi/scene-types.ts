@@ -41,6 +41,7 @@ export interface IScene {
 	pause(): void;
 	seek(t: number): void;
 	getProgress(): number;
+	getDuration?(): number;
 	getSfxControls?(): SceneSfxControl[];
 	triggerSfx?(id: string): void;
 	playSpatialSfx?(): void;

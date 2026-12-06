@@ -228,6 +228,36 @@ export class SceneManager {
 		return this.activeScene.getProgress();
 	}
 
+	getDuration(): number | null {
+		const scene = this.activeScene as (IScene & Record<string, unknown>) | null;
+		if (!scene) return null;
+
+		if (typeof scene.getDuration === 'function') {
+			const d = scene.getDuration();
+			if (Number.isFinite(d) && d > 0) return d;
+		}
+
+		const tl = scene.timeline as { duration?: () => number } | null | undefined;
+		if (tl && typeof tl.duration === 'function') {
+			const d = tl.duration();
+			if (Number.isFinite(d) && d > 0) return d;
+		}
+
+		for (const key of ['videoEl', 'video', 'bgVideo', 'backgroundVideo']) {
+			const v = scene[key] as { duration?: number } | null | undefined;
+			if (v && typeof v.duration === 'number' && Number.isFinite(v.duration) && v.duration > 0) {
+				return v.duration;
+			}
+		}
+
+		const durSec = scene.durationSec;
+		if (typeof durSec === 'number' && Number.isFinite(durSec) && durSec > 0) {
+			return durSec;
+		}
+
+		return null;
+	}
+
 	getSfxControls(): SceneSfxControl[] {
 		if (!this.activeScene?.getSfxControls) return [];
 		return this.activeScene.getSfxControls();
